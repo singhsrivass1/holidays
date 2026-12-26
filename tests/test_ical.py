@@ -264,6 +264,20 @@ class TestIcalExporter(TestCase):
         self.assertIn("SUMMARY:Company closure\r\n", output)
         self.assertEqual(output, exporter.generate())
 
+    def test_generate_does_not_expand_holiday_sum(self):
+        hol = self.us_holidays + self.th_holidays
+        hol.expand = False
+        hol[date(2026, 1, 2)] = "Company closure"
+        hol.expand = True
+        years = hol.years.copy()
+        exporter = ICalExporter(hol)
+
+        output = exporter.generate()
+
+        self.assertIn("SUMMARY:Company closure\r\nDTSTART;VALUE=DATE:20260102\r\n", output)
+        self.assertEqual(hol.years, years)
+        self.assertEqual(exporter.generate(), output)
+
     def test_generate_skips_empty_names(self):
         hol = MockHolidays()
         hol[date(2024, 1, 1)] = ""
